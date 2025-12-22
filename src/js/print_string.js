@@ -10,14 +10,18 @@ app.registerExtension({
     async beforeRegisterNodeDef(nodeType, nodeData, app) {
         if (nodeData.name === "DanbotUtilsPrintString") {
             function populate(text) {
-                if (this.widgets) {
-                    for (let i = 1; i < this.widgets.length; i++) {
-                        this.widgets[i].onRemove?.();
+                if (!this.widgets) {
+                    this.widgets = [];
+                }
+                for (let i = this.widgets.length - 1; i >= 0; i--) {
+                    const widget = this.widgets[i];
+                    if (!widget || widget.__danbotPrintString) {
+                        widget?.onRemove?.();
+                        this.widgets.splice(i, 1);
                     }
-                    this.widgets.length = 1;
                 }
 
-                const v = [...text];
+                const v = Array.isArray(text) ? [...text] : (text != null ? [String(text)] : []);
                 if (!v[0]) {
                     v.shift();
                 }
@@ -26,6 +30,7 @@ app.registerExtension({
                     w.inputEl.readOnly = true;
                     w.inputEl.style.opacity = 0.6;
                     w.value = list;
+                    w.__danbotPrintString = true;
                 }
 
                 requestAnimationFrame(() => {

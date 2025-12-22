@@ -15,7 +15,7 @@ class ConcatStringNode:
                 "string_4": ("STRING", {"forceInput": True}),
                 "string_5": ("STRING", {"forceInput": True}),
                 "string_6": ("STRING", {"forceInput": True}),
-                "separator": ("STRING", {"default": ", "}),
+                "separator": ("STRING", {"default": ", ", "multiline": True}),
             },
         }
 
@@ -26,7 +26,7 @@ class ConcatStringNode:
     OUTPUT_NODE = False
 
     CATEGORY = DANBOT_CATEGORY + "/utils"
-    DESCRIPTION = "Concats the input strings."
+    DESCRIPTION = "Concats the input strings. Use \\n for a newline separator."
 
     def concat(
         self,
@@ -44,5 +44,12 @@ class ConcatStringNode:
             for string in strings
             if isinstance(string, str) and string.strip()
         ]
-        result = (separator or ", ").join(strings)
+        separator_value = ", "
+        if isinstance(separator, str) and separator:
+            separator_value = (
+                separator.replace("\r\n", "\n")
+                .replace("\\r\\n", "\n")
+                .replace("\\n", "\n")
+            )
+        result = separator_value.join(strings)
         return (result,)
