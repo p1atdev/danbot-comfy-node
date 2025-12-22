@@ -131,16 +131,17 @@ class V2408Model(ModelWrapper):
         self.model = AutoModelForPreTraining.from_pretrained(
             model_name_or_path,
             revision=revision,
-            torch_dtype=torch.bfloat16,
+            torch_dtype=torch.float16,
             trust_remote_code=trust_remote_code,
-            attn_implementation=(
-                "flash_attention_2"
-                if (is_flash_attn_available() and load_device.type == "cuda")
-                else "sdpa"
-            ),
+            attn_implementation=("sdpa" if load_device.type == "cuda" else "eager"),
         )
-        self.model.to(load_device)  # type: ignore
+        self.model.to(load_device)
         self.model.eval()
+
+        import transformers.utils as _tutils
+        if not hasattr(_tutils, "CHAT_TEMPLATE_NAME"):
+            _tutils.CHAT_TEMPLATE_NAME = "chat_template.json"
+
         self.processor = AutoProcessor.from_pretrained(
             model_name_or_path,
             revision=revision,
@@ -187,6 +188,7 @@ class V2408Model(ModelWrapper):
             bad_words_ids=ban_token_ids,
             eos_token_id=stop_token_id,
             pad_token_id=self.processor.decoder_tokenizer.pad_token_id,
+            use_cache=False,
         )[0]  # take the first sequence
         output_full = self.decode_ids(output_ids)
         output_completion = self.decode_ids(output_ids[input_ids_len:])
