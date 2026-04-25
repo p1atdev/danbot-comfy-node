@@ -104,7 +104,7 @@ class V2408PipelineNode:
             max_new_tokens=256,
         ),
     ):
-        set_seed(seed)
+        set_seed(seed % (2**32))
         # 1. translate
         translation_template = danbot_model.format_prompt(
             template_name="translation",
