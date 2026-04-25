@@ -1,3 +1,9 @@
+# transformers 4.46+ で CHAT_TEMPLATE_NAME → CHAT_TEMPLATE_FILE に改名された
+# モデルのカスタムコードが古い名前を使うため互換エイリアスを追加
+import transformers.utils as _tu
+if not hasattr(_tu, "CHAT_TEMPLATE_NAME") and hasattr(_tu, "CHAT_TEMPLATE_FILE"):
+    _tu.CHAT_TEMPLATE_NAME = _tu.CHAT_TEMPLATE_FILE
+
 from .src import nodes
 
 NODE_CLASS_MAPPINGS = {

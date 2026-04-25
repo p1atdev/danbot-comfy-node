@@ -11,10 +11,13 @@ app.registerExtension({
         if (nodeData.name === "DanbotUtilsPrintString") {
             function populate(text) {
                 if (this.widgets) {
-                    for (let i = 1; i < this.widgets.length; i++) {
-                        this.widgets[i].onRemove?.();
+                    // 既存の表示ウィジェットをすべて削除
+                    // widgets[0] が undefined になるケースを避けるため全クリア
+                    const keepCount = this.widgets.length > 0 && this.widgets[0] != null ? 1 : 0;
+                    for (let i = keepCount; i < this.widgets.length; i++) {
+                        this.widgets[i]?.onRemove?.();
                     }
-                    this.widgets.length = 1;
+                    this.widgets.length = keepCount;
                 }
 
                 const v = [...text];
